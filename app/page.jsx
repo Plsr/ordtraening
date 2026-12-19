@@ -6,6 +6,9 @@ const words = [
   ["æble", "🍎"], ["kat", "🐈"], ["båd", "⛵"], ["bamse", "🧸"],
   ["banan", "🍌"], ["bold", "⚽"], ["bil", "🚗"], ["and", "🐤"],
   ["støvle", "🥾"], ["fisk", "🐟"],
+  ["hund", "🐕"], ["gulerod", "🥕"], ["kanin", "🐇"], ["cykel", "🚲"],
+  ["hus", "🏠"], ["jordbær", "🍓"], ["kop", "☕"], ["skildpadde", "🐢"],
+  ["paraply", "☂️"], ["ost", "🧀"],
 ];
 
 function shuffle(items) {
@@ -49,6 +52,7 @@ export default function Home() {
   const [correct, setCorrect] = useState(false);
   const [audioError, setAudioError] = useState(false);
   const audio = useRef(null);
+  const successAudio = useRef(null);
   const playback = useRef(0);
   const nextRound = useRef(null);
 
@@ -98,6 +102,13 @@ export default function Home() {
       return;
     }
     setCorrect(true);
+    ++playback.current;
+    audio.current.pause();
+    window.speechSynthesis?.cancel();
+    successAudio.current.currentTime = 0;
+    successAudio.current.play().catch(() => {
+      // Keep advancing if the browser blocks the feedback sound.
+    });
     nextRound.current = setTimeout(() => {
       setIndex(index + 1);
       setWrong([]);
@@ -126,11 +137,12 @@ export default function Home() {
 
       <section className={`board${complete ? " finish" : ""}`} aria-label="Ordspil">
         <audio ref={audio} preload="auto" />
+        <audio ref={successAudio} src="/audio/correct.wav" preload="auto" />
         {complete ? (
           <div className="prompt">
             <span className="celebration"><Icon name="star" /></span>
             <h1>Godt klaret!</h1>
-            <p>Du fandt alle 10 ord.</p>
+            <p>Du fandt alle {words.length} ord.</p>
             <button type="button" className="listen" onClick={start}>
               <Icon name="repeat" /> Spil igen
             </button>
@@ -138,7 +150,8 @@ export default function Home() {
         ) : (
           <>
             <div className="prompt">
-              <button type="button" className="listen" onClick={started ? () => speak(round.id) : start}>
+              <button type="button" className="listen" disabled={correct}
+                onClick={started ? () => speak(round.id) : start}>
                 <Icon name={started ? "sound" : "arrow"} />
                 {started ? "Hør ordet" : "Start spillet"}
               </button>
