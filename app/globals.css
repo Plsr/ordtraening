@@ -62,9 +62,18 @@ svg { width: 1.3em; height: 1.3em; flex: none; }
   font-variant-numeric: tabular-nums;
 }
 
-.dots { display: flex; gap: 5px; }
-.dots span { width: 8px; height: 8px; border-radius: 50%; background: #e7deef; }
-.dots .done { background: var(--purple); }
+.progress progress {
+  appearance: none;
+  width: clamp(42px, 12vw, 128px);
+  height: 8px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 100px;
+  background: #e7deef;
+}
+.progress progress::-webkit-progress-bar { background: #e7deef; }
+.progress progress::-webkit-progress-value { background: var(--purple); border-radius: 100px; }
+.progress progress::-moz-progress-bar { background: var(--purple); border-radius: 100px; }
 
 .board {
   flex: 1;
@@ -181,8 +190,6 @@ h1 {
 
 @media (max-width: 420px) {
   .progress { gap: 7px; padding-inline: 8px; font-size: 13px; }
-  .dots { display: grid; grid-template-columns: repeat(10, auto); gap: 3px; }
-  .dots span { width: 6px; height: 6px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

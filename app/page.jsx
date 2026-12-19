@@ -9,6 +9,14 @@ const words = [
   ["hund", "🐕"], ["gulerod", "🥕"], ["kanin", "🐇"], ["cykel", "🚲"],
   ["hus", "🏠"], ["jordbær", "🍓"], ["kop", "☕"], ["skildpadde", "🐢"],
   ["paraply", "☂️"], ["ost", "🧀"],
+  ["elefant", "🐘"], ["giraf", "🦒"], ["løve", "🦁"], ["zebra", "🦓"],
+  ["gris", "🐖"], ["blomst", "🌷"], ["træ", "🌳"], ["sol", "☀️"],
+  ["sky", "☁️"], ["stjerne", "⭐"], ["stol", "🪑"], ["bord", "🪵"],
+  ["seng", "🛏️"], ["lampe", "💡"], ["bog", "📕"], ["saks", "✂️"],
+  ["blyant", "✏️"], ["tromme", "🥁"], ["guitar", "🎸"], ["vante", "🧤"],
+  ["hue", "🧢"], ["sok", "🧦"], ["rygsæk", "🎒"], ["tandbørste", "🪥"],
+  ["ske", "🥄"], ["tallerken", "🍽️"], ["appelsin", "🍊"], ["græskar", "🎃"],
+  ["brød", "🍞"], ["drage", "🪁"],
 ];
 
 function shuffle(items) {
@@ -125,12 +133,8 @@ export default function Home() {
     <main className="shell">
       <header className="top">
         <div className="brand"><span className="brand-mark"><Icon name="star" /></span>Ordtræning</div>
-        <div className="progress" aria-label={`${completed} af ${words.length} ord klaret`}>
-          <div className="dots" aria-hidden="true">
-            {words.map((_, number) => (
-              <span className={number < completed ? "done" : ""} key={number} />
-            ))}
-          </div>
+        <div className="progress">
+          <progress aria-label="Ord klaret" value={completed} max={words.length} />
           <span aria-hidden="true">{completed} / {words.length}</span>
         </div>
       </header>
