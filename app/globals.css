@@ -1,0 +1,188 @@
+:root {
+  color-scheme: light;
+  --ink: #292342;
+  --purple: #6747bd;
+  --paper: #f7f3eb;
+  font-family: ui-rounded, "Avenir Next", Avenir, system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+button { font: inherit; }
+button:focus-visible { outline: 3px solid #3d2488; outline-offset: 5px; }
+svg { width: 1.3em; height: 1.3em; flex: none; }
+
+.shell {
+  width: min(100%, 1440px);
+  min-height: 100svh;
+  margin: auto;
+  padding: clamp(16px, 3.2vw, 46px);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(14px, 2.5vh, 30px);
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.brand, .progress {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-weight: 750;
+}
+
+.brand { font-size: clamp(18px, 2.2vw, 25px); letter-spacing: -.035em; }
+
+.brand-mark, .celebration {
+  display: grid;
+  place-items: center;
+  width: 43px;
+  aspect-ratio: 1;
+  border-radius: 15px;
+  background: #e8defc;
+  color: #573396;
+}
+
+.brand-mark svg, .celebration svg { fill: currentColor; stroke-width: 1; }
+.progress {
+  padding: 9px 14px;
+  border: 1px solid #e8e0d4;
+  border-radius: 100px;
+  background: #fffdf8;
+  color: #514466;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.dots { display: flex; gap: 5px; }
+.dots span { width: 8px; height: 8px; border-radius: 50%; background: #e7deef; }
+.dots .done { background: var(--purple); }
+
+.board {
+  flex: 1;
+  display: grid;
+  align-content: center;
+  gap: clamp(16px, 4vh, 46px);
+  padding: clamp(18px, 5vh, 56px) clamp(13px, 5vw, 72px);
+  background: #fffdfa;
+  border: 1px solid #e9e1d5;
+  border-radius: clamp(22px, 4vw, 48px);
+  box-shadow: 0 8px 26px #4f396308;
+}
+
+.prompt {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: clamp(7px, 1.5vh, 15px);
+}
+
+.listen {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 54px;
+  padding: 10px 24px;
+  border: 0;
+  border-radius: 100px;
+  color: white;
+  background: var(--purple);
+  box-shadow: 0 4px 0 #4e319e;
+  cursor: pointer;
+  font-size: clamp(17px, 2vw, 21px);
+  font-weight: 750;
+  touch-action: manipulation;
+}
+
+.listen:active { transform: translateY(3px); box-shadow: 0 1px 0 #4e319e; }
+
+h1 {
+  margin: 0;
+  font-size: clamp(44px, min(8vw, 11vh), 108px);
+  line-height: 1.03;
+  letter-spacing: -.06em;
+  font-weight: 800;
+}
+
+.prompt p { margin: 0; color: #655876; font-size: clamp(15px, 1.9vw, 21px); font-weight: 550; }
+
+.choices {
+  width: min(100%, 1120px);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(8px, 2vw, 28px);
+}
+
+.choice {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  aspect-ratio: 1.17;
+  max-height: 42svh;
+  border: 2px solid var(--edge);
+  border-radius: clamp(15px, 3vw, 33px);
+  padding: 5%;
+  background: var(--card);
+  box-shadow: 0 5px 0 var(--edge);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 140ms ease, opacity 140ms ease;
+}
+
+.choice:disabled { cursor: default; }
+.choice:not(:disabled):active { transform: translateY(4px); }
+.color-0 { --card: #fff0dc; --edge: #f4dcbc; }
+.color-1 { --card: #eae2fb; --edge: #dcd0f2; }
+.color-2 { --card: #e5f1e7; --edge: #cfE4d3; }
+.choice img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  user-select: none;
+}
+.picture-fallback { font-size: clamp(28px, min(12vw, 21vh), 146px); }
+.choice.wrong { opacity: .48; }
+.choice.correct { --edge: #4a8f5c; --card: #e3f3e5; }
+.check {
+  position: absolute;
+  top: 8%;
+  right: 8%;
+  display: grid;
+  place-items: center;
+  width: clamp(24px, 4vw, 45px);
+  aspect-ratio: 1;
+  border-radius: 100%;
+  background: #397449;
+  color: white;
+}
+.finish .listen { margin-top: 16px; }
+.celebration { width: 70px; font-size: 28px; }
+
+@media (hover: hover) {
+  .listen:hover { background: #5939ae; }
+  .choice:not(:disabled):hover { transform: translateY(-4px); }
+}
+
+@media (max-width: 420px) {
+  .progress { gap: 7px; padding-inline: 8px; font-size: 13px; }
+  .dots { gap: 3px; }
+  .dots span { width: 6px; height: 6px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .choice { transition: none; }
+}
