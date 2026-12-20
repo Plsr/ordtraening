@@ -345,7 +345,6 @@ h1 {
   aspect-ratio: 1;
   max-width: 100%;
   object-fit: contain;
-  mix-blend-mode: multiply;
 }
 .room-link-animal { width: 42px; }
 .practice-animal { width: 46px; }
@@ -432,6 +431,39 @@ h1 {
 .room-plant { left: 12%; bottom: 12%; }
 .room-bed { right: 6%; bottom: 10%; font-size: clamp(20px, 5vw, 48px); }
 .room-lamp { right: 19%; top: 0; }
+.room-poster {
+  left: 36%;
+  top: 10%;
+  padding: 2px 6px;
+  border: 3px solid #aa7f55;
+  border-radius: 4px;
+  background: #fff7da;
+  font-size: clamp(15px, 3.2vw, 29px);
+}
+.room-shelf {
+  right: 7%;
+  top: 36%;
+  padding-inline: 5px;
+  border-bottom: 5px solid #a87b53;
+  border-radius: 3px;
+  font-size: clamp(21px, 4vw, 38px);
+}
+.room-chest {
+  left: 26%;
+  bottom: 5%;
+  padding-inline: 3px;
+  font-size: clamp(18px, 4vw, 36px);
+}
+.room-chest::after {
+  content: "";
+  display: block;
+  height: .5em;
+  margin: -.25em -3px 0;
+  position: relative;
+  border: 2px solid #926847;
+  border-radius: 3px 3px 5px 5px;
+  background: #c29266;
+}
 .room-lamp::before {
   content: "";
   display: block;
@@ -442,7 +474,7 @@ h1 {
 }
 
 .animal-picker { min-width: 0; padding: 0; margin: 0; border: 0; }
-.animal-picker legend, .shop-heading h2 { font-size: 1.2rem; font-weight: 800; }
+.animal-picker legend, .room-shop h2 { font-size: 1.2rem; font-weight: 800; }
 .animal-picker legend { padding: 0; margin-bottom: 8px; }
 .room-options {
   display: grid;
@@ -473,12 +505,12 @@ h1 {
 .animal-option .animal-picture { width: min(100%, 98px); }
 .companion-intro .animal-picture { width: 100%; }
 .animal-option[aria-pressed="true"] { border-color: var(--purple); background: #eee5fa; }
-.shop-heading { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.shop-heading h2 { margin: 0; }
+.room-shop h2 { margin: 0; }
 .room-shop p { margin: 6px 0 12px; color: #655876; }
 .shop-item {
   display: grid;
   justify-items: center;
+  align-content: start;
   gap: 5px;
   padding: 8px 4px;
   background: #f7f1fb;
@@ -488,3 +520,8 @@ h1 {
 .shop-picture { font-size: clamp(22px, 5vw, 32px); }
 .shop-item button { padding: 6px; background: var(--purple); color: white; }
 .shop-item button:disabled { background: #eee6f4; color: #655876; cursor: default; }
+.shop-item-state { color: #655876; }
+
+@media (max-width: 430px) {
+  .room-shop .room-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

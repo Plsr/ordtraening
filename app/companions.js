@@ -1,13 +1,16 @@
 export const animals = [
   { id: "fox", name: "Ræv", picture: "/pictures/companion-fox.webp" },
-  { id: "rabbit", name: "Kanin", picture: "/pictures/12.webp" },
-  { id: "turtle", name: "Skildpadde", picture: "/pictures/17.webp" },
+  { id: "rabbit", name: "Kanin", picture: "/companions/rabbit.webp" },
+  { id: "turtle", name: "Skildpadde", picture: "/companions/turtle.webp" },
 ];
 
 export const furniture = [
   { id: "plant", name: "Plante", emoji: "🪴", price: 4 },
-  { id: "lamp", name: "Lampe", emoji: "💡", price: 8 },
-  { id: "bed", name: "Raketseng", emoji: "🚀🛏️", price: 14 },
+  { id: "lamp", name: "Lampe", emoji: "💡", price: 13 },
+  { id: "poster", name: "Stjernebillede", emoji: "🌟", price: 23 },
+  { id: "shelf", name: "Boghylde", emoji: "📚", price: 34 },
+  { id: "chest", name: "Legetøjskiste", emoji: "🧸", price: 47 },
+  { id: "bed", name: "Raketseng", emoji: "🚀🛏️", price: 65 },
 ];
 
 export const roomKey = "ordtraening:room:v1";
