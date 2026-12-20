@@ -473,9 +473,6 @@ h1 {
   background: #836d9a;
 }
 
-.animal-picker { min-width: 0; padding: 0; margin: 0; border: 0; }
-.animal-picker legend, .room-shop h2 { font-size: 1.2rem; font-weight: 800; }
-.animal-picker legend { padding: 0; margin-bottom: 8px; }
 .room-options {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -502,10 +499,8 @@ h1 {
   padding: 5px 3px;
   overflow-wrap: anywhere;
 }
-.animal-option .animal-picture { width: min(100%, 98px); }
 .companion-intro .animal-picture { width: 100%; }
-.animal-option[aria-pressed="true"] { border-color: var(--purple); background: #eee5fa; }
-.room-shop h2 { margin: 0; }
+.room-shop h2 { margin: 0; font-size: 1.2rem; font-weight: 800; }
 .room-shop p { margin: 6px 0 12px; color: #655876; }
 .shop-item {
   display: grid;

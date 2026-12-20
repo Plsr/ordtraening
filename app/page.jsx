@@ -192,7 +192,7 @@ export default function Home() {
   }
 
   function selectAnimal(id) {
-    changeRoom((current) => ({ ...current, animal: id }));
+    changeRoom((current) => current.animal === null ? { ...current, animal: id } : current);
   }
 
   function start(selectedMode) {
@@ -291,7 +291,7 @@ export default function Home() {
           <div className="companion-intro">
             <div className="prompt">
               <h1>Vælg en dyreven</h1>
-              <p>Din dyreven hepper på dig, når du øver ord.</p>
+              <p>Du vælger din dyreven én gang. Den hepper på dig, når du øver ord.</p>
             </div>
             <AnimalPicker onChoose={selectAnimal} />
           </div>
@@ -317,7 +317,6 @@ export default function Home() {
           </>
         ) : mode === "room" ? (
           <CompanionRoom room={room} animal={animal}
-            onChoose={selectAnimal}
             onBuy={(item) => changeRoom((current) => buyFurniture(current, item))} />
         ) : !round ? (
           <div className="prompt">

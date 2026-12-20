@@ -8,12 +8,11 @@ export function AnimalPicture({ animal, className = "", alt = "" }) {
   return <img className={`animal-picture ${className}`} src={animal.picture} alt={alt} draggable="false" />;
 }
 
-export function AnimalPicker({ selected, onChoose }) {
+export function AnimalPicker({ onChoose }) {
   return (
     <div className="room-options">
       {animals.map((animal, index) => (
         <button type="button" className={`animal-option color-${index}`} key={animal.id}
-          aria-pressed={selected === undefined ? undefined : selected === animal.id}
           onClick={() => onChoose(animal.id)}>
           <AnimalPicture animal={animal} />
           {animal.name}
@@ -23,7 +22,7 @@ export function AnimalPicker({ selected, onChoose }) {
   );
 }
 
-export function CompanionRoom({ room, animal, onChoose, onBuy }) {
+export function CompanionRoom({ room, animal, onBuy }) {
   const ownedItems = furniture.filter(({ id }) => room.owned.includes(id));
 
   return (
@@ -39,10 +38,6 @@ export function CompanionRoom({ room, animal, onChoose, onBuy }) {
           </span>
         ))}
       </div>
-      <fieldset className="animal-picker">
-        <legend>Vælg en dyreven</legend>
-        <AnimalPicker selected={animal.id} onChoose={onChoose} />
-      </fieldset>
       <section className="room-shop" aria-labelledby="shop-title">
         <h2 id="shop-title">Butik</h2>
         <p>Få 1 mønt for hvert rigtigt svar og 2 for at gennemføre en læringsrunde.</p>
