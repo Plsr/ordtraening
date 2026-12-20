@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { learningWords, readProgress, recordReview, saveProgress } from "./leitner";
+import { learningOverview, learningWords, readProgress, recordReview, saveProgress } from "./leitner";
 
 const words = [
   ["æble", "🍎"], ["kat", "🐈"], ["båd", "⛵"], ["bamse", "🧸"],
@@ -30,6 +30,7 @@ function shuffle(items) {
 }
 
 const ids = words.map((_, id) => id);
+const names = words.map(([word]) => word);
 const wordIds = new Map(words.map(([word], id) => [word, id]));
 
 function makeRounds(targets) {
@@ -63,6 +64,7 @@ export default function Home() {
   const [index, setIndex] = useState(0);
   const [answer, setAnswer] = useState(null);
   const [score, setScore] = useState(0);
+  const [overview, setOverview] = useState(null);
   const [storageError, setStorageError] = useState(false);
   const unsavedProgress = useRef({});
   const [audioError, setAudioError] = useState(false);
@@ -70,6 +72,22 @@ export default function Home() {
   const successAudio = useRef(null);
   const playback = useRef(0);
   const nextRound = useRef(null);
+  const learningRun = useRef(null);
+
+  useEffect(() => {
+    if (mode) return;
+    function refresh() {
+      const progress = Object.fromEntries(names.map((word) => [word, progressFor(word)]));
+      setOverview(learningOverview(names, progress, Date.now()));
+    }
+    refresh();
+    window.addEventListener("focus", refresh);
+    window.addEventListener("storage", refresh);
+    return () => {
+      window.removeEventListener("focus", refresh);
+      window.removeEventListener("storage", refresh);
+    };
+  }, [mode]);
 
   useEffect(() => () => {
     clearTimeout(nextRound.current);
@@ -122,9 +140,15 @@ export default function Home() {
   function start(selectedMode) {
     let targets = shuffle(ids);
     if (selectedMode === "learning") {
-      const names = targets.map((id) => words[id][0]);
-      const progress = Object.fromEntries(names.map((word) => [word, progressFor(word)]));
-      targets = learningWords(names, progress, Date.now()).map((word) => wordIds.get(word));
+      const shuffledNames = targets.map((id) => words[id][0]);
+      const progress = Object.fromEntries(shuffledNames.map((word) => [word, progressFor(word)]));
+      const startedAt = Date.now();
+      targets = learningWords(shuffledNames, progress, startedAt).map((word) => wordIds.get(word));
+      learningRun.current = {
+        id: window.crypto?.randomUUID?.() ?? `${startedAt}-${Math.random()}`,
+        startedAt,
+        total: targets.length,
+      };
     }
     const fresh = makeRounds(targets);
     setMode(selectedMode);
@@ -143,7 +167,7 @@ export default function Home() {
 
     if (mode === "learning") {
       const word = words[round.id][0];
-      const progress = recordReview(progressFor(word), correct, Date.now());
+      const progress = recordReview(progressFor(word), correct, Date.now(), learningRun.current);
       try {
         saveProgress(window.localStorage, word, progress);
         delete unsavedProgress.current[word];
@@ -250,11 +274,55 @@ export default function Home() {
             </div>
           </>
         )}
-        {mode === "learning" && storageError && (
+        {mode !== "sandbox" && storageError && (
           <p className="storage-note" role="status">Fremskridt kunne ikke gemmes på denne enhed.</p>
         )}
       </section>
+      {!mode && overview && <LearningOverview overview={overview} />}
     </main>
+  );
+}
+
+const runDate = new Intl.DateTimeFormat("da-DK", { dateStyle: "medium", timeStyle: "short" });
+
+function LearningOverview({ overview }) {
+  const { buckets, due, runs } = overview;
+  return (
+    <details className="learning-overview">
+      <summary>
+        <strong>Læringsoverblik</strong>
+        <span>{due} ord klar til repetition · {runs.length} {runs.length === 1 ? "runde" : "runder"}</span>
+      </summary>
+      <div className="overview-content">
+        <div>
+          <h2>Ord i hver bunke</h2>
+          <div className="buckets">
+            {buckets.map((bucket) => (
+              <details className="bucket" key={bucket.label}>
+                <summary><strong>{bucket.label}</strong> <span>{bucket.words.length}</span></summary>
+                {bucket.words.length ? (
+                  <ul>{bucket.words.map((word) => <li key={word}>{word}</li>)}</ul>
+                ) : <p>Bunken er tom.</p>}
+              </details>
+            ))}
+          </div>
+        </div>
+        <div>
+          <h2>Læringsrunder</h2>
+          {runs.length ? (
+            <ol className="run-list">
+              {runs.map((run) => (
+                <li key={run.id}>
+                  <time dateTime={new Date(run.startedAt).toISOString()}>{runDate.format(run.startedAt)}</time>
+                  <span>{run.correct} af {run.answered} rigtige</span>
+                  <span>{run.answered === run.total ? "Gennemført" : `${run.answered} af ${run.total} besvaret`}</span>
+                </li>
+              ))}
+            </ol>
+          ) : <p>Her vises dine læringsrunder, når du har svaret på et ord.</p>}
+        </div>
+      </div>
+    </details>
   );
 }
 

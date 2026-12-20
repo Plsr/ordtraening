@@ -258,3 +258,52 @@ h1 {
 @media (max-width: 470px) {
   .mode-choices { grid-template-columns: 1fr; }
 }
+
+.learning-overview {
+  border: 1px solid #e9e1d5;
+  border-radius: 22px;
+  background: #fffdfa;
+}
+
+.learning-overview > summary {
+  padding: 14px clamp(16px, 3vw, 30px);
+  min-height: 48px;
+}
+
+.learning-overview > summary strong { margin-inline-end: 10px; }
+.learning-overview > summary span, .overview-content p { color: #655876; }
+.learning-overview summary { cursor: pointer; }
+.learning-overview summary::marker { color: var(--purple); }
+.learning-overview summary:focus-visible { outline: 3px solid #3d2488; outline-offset: -3px; }
+
+.overview-content {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(16px, 3vw, 30px);
+  padding: 0 clamp(16px, 3vw, 30px) 20px;
+}
+
+.overview-content h2 { margin: 0 0 10px; font-size: 19px; }
+.overview-content p { margin: 8px 0 0; }
+
+.buckets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: start; }
+.bucket { background: #f3edf9; border-radius: 12px; }
+.bucket summary { padding: 9px 10px; min-height: 42px; }
+.bucket summary span { color: #655876; margin-inline-start: 4px; }
+.bucket p { padding: 0 10px 10px; }
+.bucket ul { margin: 0; padding: 0 12px 10px 28px; overflow-wrap: anywhere; }
+
+.run-list { list-style: none; margin: 0; padding: 0; }
+.run-list li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid #e9e1d5;
+}
+.run-list li span:last-child { color: #655876; }
+
+@media (max-width: 700px) {
+  .overview-content { grid-template-columns: 1fr; }
+  .learning-overview > summary span { display: block; }
+}
