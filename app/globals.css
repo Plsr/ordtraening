@@ -520,3 +520,89 @@ h1 {
 @media (max-width: 430px) {
   .room-shop .room-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+.room-plant { transition: filter 240ms ease; }
+.dry-plant { filter: grayscale(.68) sepia(.7) saturate(.8); }
+
+.room-watering-can {
+  left: 21%;
+  bottom: 8%;
+  font-size: clamp(20px, 4vw, 36px);
+}
+
+.watering-can {
+  position: relative;
+  display: inline-block;
+  vertical-align: middle;
+  width: .72em;
+  height: .55em;
+  margin-inline: .3em;
+  border-radius: .13em .16em .18em .18em;
+  background: #68a7bd;
+  box-shadow: inset 0 -.12em #448299;
+}
+
+.watering-can::before, .watering-can::after {
+  content: "";
+  position: absolute;
+}
+
+.watering-can::before {
+  right: -.23em;
+  top: .05em;
+  width: .29em;
+  height: .32em;
+  border: .075em solid #448299;
+  border-radius: 50%;
+  z-index: -1;
+}
+
+.watering-can::after {
+  left: -.29em;
+  top: .01em;
+  width: .39em;
+  height: .14em;
+  border-left: .1em solid #448299;
+  border-radius: .05em;
+  background: #68a7bd;
+  transform: rotate(38deg);
+}
+
+.shop-picture .watering-can { isolation: isolate; }
+
+.plant-care {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  padding: 14px 18px;
+  border: 1px solid #d5e5d7;
+  border-radius: 16px;
+  background: #eff7ee;
+}
+
+.plant-care h2 { margin: 0; font-size: 1.15rem; }
+.plant-care p { margin: 4px 0 0; color: #435b48; }
+.plant-care button:disabled { opacity: .7; cursor: default; }
+
+.plant-splash {
+  position: absolute;
+  top: 0;
+  left: 30%;
+  opacity: 0;
+  font-size: .55em;
+  animation: plant-splash 650ms ease-out;
+}
+
+@keyframes plant-splash {
+  0% { opacity: 0; transform: translateY(-120%); }
+  20% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(55%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .room-plant { transition: none; }
+  .plant-splash { animation: none; }
+}
