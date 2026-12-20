@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { learningOverview, learningWords, readProgress, recordReview, saveProgress } from "./leitner";
 import { animals, answerReward, buyFurniture, emptyRoom, readRoom, roomKey } from "./companions";
-import { CoinCount, CompanionRoom } from "./companion-room";
+import { AnimalPicker, AnimalPicture, CoinCount, CompanionRoom } from "./companion-room";
 
 const words = [
   ["æble", "🍎"], ["kat", "🐈"], ["båd", "⛵"], ["bamse", "🧸"],
@@ -66,6 +66,7 @@ export default function Home() {
   const [index, setIndex] = useState(0);
   const [answer, setAnswer] = useState(null);
   const [score, setScore] = useState(0);
+  const [roomReady, setRoomReady] = useState(false);
   const [room, setRoom] = useState(emptyRoom);
   const [roundCoins, setRoundCoins] = useState(0);
   const roomRef = useRef(emptyRoom);
@@ -92,6 +93,7 @@ export default function Home() {
       }
     }
     syncRoom();
+    setRoomReady(true);
     window.addEventListener("storage", syncRoom);
     return () => window.removeEventListener("storage", syncRoom);
   }, []);
@@ -169,7 +171,7 @@ export default function Home() {
       try {
         const current = unsavedRoom.current ? roomRef.current : readRoom(window.localStorage);
         updated = update(current);
-        window.localStorage.setItem(roomKey, JSON.stringify(updated));
+        window.localStorage.setItem(roomKey, JSON.stringify({ ...updated, animalChosen: updated.animal !== null }));
         unsavedRoom.current = false;
       } catch {
         updated ??= update(roomRef.current);
@@ -187,6 +189,10 @@ export default function Home() {
     } else {
       commit();
     }
+  }
+
+  function selectAnimal(id) {
+    changeRoom((current) => ({ ...current, animal: id }));
   }
 
   function start(selectedMode) {
@@ -256,31 +262,40 @@ export default function Home() {
   const answered = answer !== null;
   const correct = answered && answer === round?.id;
   const completed = index + Number(answered);
-  const modeName = { learning: "Læring", sandbox: "Sandkasse", room: "Mit rum" }[mode];
   const animal = animals.find(({ id }) => id === room.animal);
+  const choosingAnimal = roomReady && !animal;
+  const modeName = { learning: "Læring", sandbox: "Sandkasse", room: "Mit rum" }[mode];
 
   return (
     <main className="shell">
       <header className="top">
         <div className="brand"><span className="brand-mark"><Icon name="star" /></span>Ordtræning</div>
-        {mode && (
-          <div className="game-tools">
+        <div className="game-tools">
+          <div role="status"><CoinCount coins={roomReady ? room.coins : null} /></div>
+          {mode && animal && <>
             <button type="button" className="menu-back" onClick={goToMenu}><Icon name="back" /> Menu</button>
-            {mode === "learning" && <CoinCount coins={room.coins} />}
             {mode !== "room" && rounds.length > 0 && (
               <div className="progress">
                 <progress aria-label="Ord besvaret" value={completed} max={rounds.length} />
                 <span aria-hidden="true">{completed} / {rounds.length}</span>
               </div>
             )}
-          </div>
-        )}
+          </>}
+        </div>
       </header>
 
-      <section className={`board${mode === "room" ? " room-board" : mode && !round ? " finish" : ""}`} aria-label={modeName ?? "Spilmenu"}>
+      <section className={`board${mode === "room" ? " room-board" : mode && !round ? " finish" : ""}`} aria-label={choosingAnimal ? "Vælg en dyreven" : modeName ?? "Spilmenu"}>
         <audio ref={audio} preload="auto" />
         <audio ref={successAudio} src="/audio/correct.wav" preload="auto" />
-        {!mode ? (
+        {!roomReady ? null : choosingAnimal ? (
+          <div className="companion-intro">
+            <div className="prompt">
+              <h1>Vælg en dyreven</h1>
+              <p>Din dyreven hepper på dig, når du øver ord.</p>
+            </div>
+            <AnimalPicker onChoose={selectAnimal} />
+          </div>
+        ) : !mode ? (
           <>
             <div className="prompt"><h1>Vælg et spil</h1></div>
             <div className="mode-choices">
@@ -296,13 +311,13 @@ export default function Home() {
               </button>
             </div>
             <button type="button" className="room-link" onClick={() => navigate("room")}>
-              <span className="room-link-animal" aria-hidden="true">{animal.emoji}</span>
-              Mit rum <CoinCount coins={room.coins} />
+              <AnimalPicture animal={animal} className="room-link-animal" />
+              Mit rum
             </button>
           </>
         ) : mode === "room" ? (
           <CompanionRoom room={room} animal={animal}
-            onChoose={(id) => changeRoom((current) => ({ ...current, animal: id }))}
+            onChoose={selectAnimal}
             onBuy={(item) => changeRoom((current) => buyFurniture(current, item))} />
         ) : !round ? (
           <div className="prompt">
@@ -348,9 +363,9 @@ export default function Home() {
             </div>
           </>
         )}
-        {mode === "learning" && (
+        {mode === "learning" && animal && (
           <div className="practice-companion">
-            <span className="practice-animal" role="img" aria-label={animal.name}>{animal.emoji}</span>
+            <AnimalPicture animal={animal} className="practice-animal" alt={animal.name} />
             <span>{round ? (correct ? "Flot! +1 mønt" : answered ? "Vi øver videre." : "Jeg hepper på dig!") : rounds.length ? "Tak for i dag!" : "Vi ses, når der er flere ord!"}</span>
           </div>
         )}
@@ -358,7 +373,7 @@ export default function Home() {
           <p className="storage-note" role="status">Fremskridt kunne ikke gemmes på denne enhed.</p>
         )}
       </section>
-      {!mode && overview && <LearningOverview overview={overview} />}
+      {!mode && animal && overview && <LearningOverview overview={overview} />}
     </main>
   );
 }

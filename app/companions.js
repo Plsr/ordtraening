@@ -1,7 +1,7 @@
 export const animals = [
-  { id: "fox", name: "Ræv", emoji: "🦊" },
-  { id: "rabbit", name: "Kanin", emoji: "🐰" },
-  { id: "turtle", name: "Skildpadde", emoji: "🐢" },
+  { id: "fox", name: "Ræv", picture: "/pictures/companion-fox.webp" },
+  { id: "rabbit", name: "Kanin", picture: "/pictures/12.webp" },
+  { id: "turtle", name: "Skildpadde", picture: "/pictures/17.webp" },
 ];
 
 export const furniture = [
@@ -11,7 +11,7 @@ export const furniture = [
 ];
 
 export const roomKey = "ordtraening:room:v1";
-export const emptyRoom = { animal: animals[0].id, coins: 0, owned: [] };
+export const emptyRoom = { animal: null, coins: 0, owned: [] };
 
 export function readRoom(storage) {
   const raw = storage.getItem(roomKey);
@@ -20,8 +20,11 @@ export function readRoom(storage) {
   try {
     const saved = JSON.parse(raw);
     if (Number.isSafeInteger(saved?.coins) && saved.coins >= 0 && Array.isArray(saved.owned)) {
+      // Older saves used the fox as a default even if the player never chose it.
+      const defaultFox = saved.animal === "fox" && saved.animalChosen !== true;
+      const animal = defaultFox ? null : animals.find(({ id }) => id === saved.animal)?.id ?? null;
       return {
-        animal: animals.find(({ id }) => id === saved.animal)?.id ?? emptyRoom.animal,
+        animal,
         coins: saved.coins,
         owned: furniture.filter(({ id }) => saved.owned.includes(id)).map(({ id }) => id),
       };
