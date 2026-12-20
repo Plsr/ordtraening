@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { learningOverview, learningWords, readProgress, recordReview, saveProgress } from "./leitner";
-import { animals, answerReward, buyFurniture, emptyRoom, readRoom, roomKey } from "./companions";
+import { animals, answerReward, buyFurniture, emptyRoom, readRoom, roomKey, waterPlant } from "./companions";
 import { AnimalPicker, AnimalPicture, CoinCount, CompanionRoom } from "./companion-room";
 
 const words = [
@@ -317,7 +317,8 @@ export default function Home() {
           </>
         ) : mode === "room" ? (
           <CompanionRoom room={room} animal={animal}
-            onBuy={(item) => changeRoom((current) => buyFurniture(current, item))} />
+            onBuy={(item) => changeRoom((current) => buyFurniture(current, item))}
+            onWater={() => changeRoom(waterPlant)} />
         ) : !round ? (
           <div className="prompt">
             <span className="celebration"><Icon name="star" /></span>
