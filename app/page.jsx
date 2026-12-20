@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { learningWords, readProgress, recordReview, saveProgress } from "./leitner";
 
 const words = [
   ["æble", "🍎"], ["kat", "🐈"], ["båd", "⛵"], ["bamse", "🧸"],
@@ -28,9 +29,11 @@ function shuffle(items) {
   return shuffled;
 }
 
-function makeRounds() {
-  const ids = words.map((_, id) => id);
-  return shuffle(ids).map((id) => ({
+const ids = words.map((_, id) => id);
+const wordIds = new Map(words.map(([word], id) => [word, id]));
+
+function makeRounds(targets) {
+  return targets.map((id) => ({
     id,
     options: shuffle([id, ...shuffle(ids.filter((option) => option !== id)).slice(0, 2)]),
   }));
@@ -43,6 +46,8 @@ function Icon({ name }) {
     check: "m5 12 4 4L19 6",
     arrow: "M5 12h14m-6-6 6 6-6 6",
     repeat: "M4 11a8 8 0 1 1 2 7m-2-7V5m0 6h6",
+    back: "M19 12H5m6-6-6 6 6 6",
+    book: "M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1Zm0 0v14",
   };
   return (
     <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -53,11 +58,13 @@ function Icon({ name }) {
 }
 
 export default function Home() {
-  const [rounds, setRounds] = useState([{ id: 0, options: [1, 0, 2] }]);
+  const [mode, setMode] = useState(null);
+  const [rounds, setRounds] = useState([]);
   const [index, setIndex] = useState(0);
-  const [started, setStarted] = useState(false);
-  const [wrong, setWrong] = useState([]);
-  const [correct, setCorrect] = useState(false);
+  const [answer, setAnswer] = useState(null);
+  const [score, setScore] = useState(0);
+  const [storageError, setStorageError] = useState(false);
+  const unsavedProgress = useRef({});
   const [audioError, setAudioError] = useState(false);
   const audio = useRef(null);
   const successAudio = useRef(null);
@@ -93,89 +100,158 @@ export default function Home() {
     });
   }
 
-  function start() {
-    const fresh = makeRounds();
+  function progressFor(word) {
+    if (unsavedProgress.current[word]) return unsavedProgress.current[word];
+    try {
+      return readProgress(window.localStorage, word);
+    } catch {
+      setStorageError(true);
+    }
+  }
+
+  function goToMenu() {
+    clearTimeout(nextRound.current);
+    nextRound.current = null;
+    ++playback.current;
+    audio.current.pause();
+    successAudio.current.pause();
+    window.speechSynthesis?.cancel();
+    setMode(null);
+  }
+
+  function start(selectedMode) {
+    let targets = shuffle(ids);
+    if (selectedMode === "learning") {
+      const names = targets.map((id) => words[id][0]);
+      const progress = Object.fromEntries(names.map((word) => [word, progressFor(word)]));
+      targets = learningWords(names, progress, Date.now()).map((word) => wordIds.get(word));
+    }
+    const fresh = makeRounds(targets);
+    setMode(selectedMode);
     setRounds(fresh);
     setIndex(0);
-    setWrong([]);
-    setCorrect(false);
-    setStarted(true);
-    speak(fresh[0].id);
+    setAnswer(null);
+    setScore(0);
+    if (fresh.length) speak(fresh[0].id);
   }
 
   function choose(id) {
-    if (!started || correct || wrong.includes(id)) return;
-    if (id !== rounds[index].id) {
-      setWrong([...wrong, id]);
-      return;
+    if (!round || nextRound.current !== null) return;
+    const correct = id === round.id;
+    setAnswer(id);
+    if (correct) setScore(score + 1);
+
+    if (mode === "learning") {
+      const word = words[round.id][0];
+      const progress = recordReview(progressFor(word), correct, Date.now());
+      try {
+        saveProgress(window.localStorage, word, progress);
+        delete unsavedProgress.current[word];
+      } catch {
+        unsavedProgress.current[word] = progress;
+        setStorageError(true);
+      }
     }
-    setCorrect(true);
+
     ++playback.current;
     audio.current.pause();
     window.speechSynthesis?.cancel();
-    successAudio.current.currentTime = 0;
-    successAudio.current.play().catch(() => {
-      // Keep advancing if the browser blocks the feedback sound.
-    });
+    if (correct) {
+      successAudio.current.currentTime = 0;
+      successAudio.current.play().catch(() => {
+        // Keep advancing if the browser blocks the feedback sound.
+      });
+    }
     nextRound.current = setTimeout(() => {
+      nextRound.current = null;
       setIndex(index + 1);
-      setWrong([]);
-      setCorrect(false);
+      setAnswer(null);
       if (rounds[index + 1]) speak(rounds[index + 1].id);
-    }, 850);
+    }, correct ? 850 : 1300);
   }
 
   const round = rounds[index];
-  const complete = started && !round;
-  const completed = index + Number(correct);
+  const answered = answer !== null;
+  const correct = answered && answer === round?.id;
+  const completed = index + Number(answered);
+  const modeName = mode === "learning" ? "Læring" : "Sandkasse";
 
   return (
     <main className="shell">
       <header className="top">
         <div className="brand"><span className="brand-mark"><Icon name="star" /></span>Ordtræning</div>
-        <div className="progress">
-          <progress aria-label="Ord klaret" value={completed} max={words.length} />
-          <span aria-hidden="true">{completed} / {words.length}</span>
-        </div>
+        {mode && (
+          <div className="game-tools">
+            <button type="button" className="menu-back" onClick={goToMenu}><Icon name="back" /> Menu</button>
+            {rounds.length > 0 && (
+              <div className="progress">
+                <progress aria-label="Ord besvaret" value={completed} max={rounds.length} />
+                <span aria-hidden="true">{completed} / {rounds.length}</span>
+              </div>
+            )}
+          </div>
+        )}
       </header>
 
-      <section className={`board${complete ? " finish" : ""}`} aria-label="Ordspil">
+      <section className={`board${mode && !round ? " finish" : ""}`} aria-label={mode ? modeName : "Spilmenu"}>
         <audio ref={audio} preload="auto" />
         <audio ref={successAudio} src="/audio/correct.wav" preload="auto" />
-        {complete ? (
+        {!mode ? (
+          <>
+            <div className="prompt"><h1>Vælg et spil</h1></div>
+            <div className="mode-choices">
+              <button type="button" className="mode-card color-1" onClick={() => start("learning")}>
+                <span className="mode-icon"><Icon name="book" /></span>
+                <strong>Læring</strong>
+                <span>Øv nogle få ord. Dine svar afgør, hvornår ordene kommer igen.</span>
+              </button>
+              <button type="button" className="mode-card color-0" onClick={() => start("sandbox")}>
+                <span className="mode-icon"><Icon name="star" /></span>
+                <strong>Sandkasse</strong>
+                <span>Leg med alle {words.length} ord. Dine svar gemmes ikke.</span>
+              </button>
+            </div>
+          </>
+        ) : !round ? (
           <div className="prompt">
             <span className="celebration"><Icon name="star" /></span>
-            <h1>Godt klaret!</h1>
-            <p>Du fandt alle {words.length} ord.</p>
-            <button type="button" className="listen" onClick={start}>
-              <Icon name="repeat" /> Spil igen
-            </button>
+            <h1>{rounds.length ? "Godt klaret!" : "Du er ajour!"}</h1>
+            <p>{rounds.length ? `${score} af ${rounds.length} rigtige.` : "Der er ingen ord at øve lige nu."}</p>
+            {mode === "sandbox" && (
+              <button type="button" className="listen" onClick={() => start("sandbox")}>
+                <Icon name="repeat" /> Spil igen
+              </button>
+            )}
+            {mode === "learning" && (
+              <button type="button" className="listen" onClick={goToMenu}>Til menuen <Icon name="arrow" /></button>
+            )}
           </div>
         ) : (
           <>
             <div className="prompt">
-              <button type="button" className="listen" disabled={correct}
-                onClick={started ? () => speak(round.id) : start}>
-                <Icon name={started ? "sound" : "arrow"} />
-                {started ? "Hør ordet" : "Start spillet"}
+              <button type="button" className="listen" disabled={answered} onClick={() => speak(round.id)}>
+                <Icon name="sound" /> Hør ordet
               </button>
               <h1 key={round.id}>{words[round.id][0]}</h1>
-              <p role="status">{audioError ? "Lyden kunne ikke afspilles. Prøv igen." : correct ? "Ja, rigtigt!" : wrong.length ? "Prøv igen!" : "Tryk på det billede, der passer"}</p>
+              <p role="status">{answered ? (correct ? "Ja, rigtigt!" : "Her er det rigtige billede") : audioError ? "Lyden kunne ikke afspilles. Prøv igen." : "Tryk på det billede, der passer"}</p>
             </div>
 
             <div className="choices" aria-label="Billeder">
               {round.options.map((id, position) => (
                 <button type="button" key={`${index}-${id}`}
-                  className={`choice color-${position}${wrong.includes(id) ? " wrong" : ""}${correct && id === round.id ? " correct" : ""}`}
+                  className={`choice color-${position}${answered && id !== round.id ? " wrong" : ""}${answered && id === round.id ? " correct" : ""}`}
                   aria-label={words[id][0]}
-                  disabled={!started || wrong.includes(id) || correct}
+                  disabled={answered}
                   onClick={() => choose(id)}>
                   <Picture id={id} />
-                  {correct && id === round.id && <span className="check"><Icon name="check" /></span>}
+                  {answered && id === round.id && <span className="check"><Icon name="check" /></span>}
                 </button>
               ))}
             </div>
           </>
+        )}
+        {mode === "learning" && storageError && (
+          <p className="storage-note" role="status">Fremskridt kunne ikke gemmes på denne enhed.</p>
         )}
       </section>
     </main>

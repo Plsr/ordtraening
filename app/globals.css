@@ -195,3 +195,66 @@ h1 {
 @media (prefers-reduced-motion: reduce) {
   .choice { transition: none; }
 }
+
+.game-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+
+.menu-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 6px 13px;
+  border: 1px solid #e8e0d4;
+  border-radius: 100px;
+  background: #fffdf8;
+  color: #514466;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.mode-choices {
+  width: min(100%, 800px);
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(12px, 2.5vw, 26px);
+}
+
+.mode-card {
+  display: grid;
+  justify-items: start;
+  align-content: start;
+  gap: 10px;
+  text-align: start;
+  padding: clamp(17px, 3.5vw, 38px);
+  border: 2px solid var(--edge);
+  border-radius: clamp(18px, 3vw, 30px);
+  box-shadow: 0 5px 0 var(--edge);
+  background: var(--card);
+  color: var(--ink);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.mode-card strong { font-size: clamp(25px, 4vw, 44px); letter-spacing: -.04em; }
+.mode-card > span:last-child { color: #514466; font-size: clamp(15px, 2vw, 20px); }
+.mode-icon {
+  display: grid;
+  place-items: center;
+  width: clamp(42px, 6vw, 62px);
+  aspect-ratio: 1;
+  border-radius: 16px;
+  background: #fffdfa;
+  color: #573396;
+  font-size: clamp(21px, 3vw, 28px);
+}
+
+@media (hover: hover) {
+  .mode-card:hover { border-color: var(--purple); }
+}
+
+.storage-note { margin: 0; text-align: center; color: #655876; }
+
+@media (max-width: 470px) {
+  .mode-choices { grid-template-columns: 1fr; }
+}

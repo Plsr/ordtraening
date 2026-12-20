@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f3e8">
+  <title>Spaced repetition · An Ordtræning guide</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f7f3e8;
+      --card: #fffdf6;
+      --ink: #1d2b24;
+      --muted: #4a594d;
+      --green: #21483a;
+      --line: #d3d5c5;
+      --accent: #ffce81;
+      font: 16px/1.6 system-ui, sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    a { color: #245440; text-underline-offset: .2em; }
+    a:hover { text-decoration-thickness: .14em; }
+    :focus-visible { outline: 3px solid #995016; outline-offset: 4px; }
+    button, input { font: inherit; }
+    .wrap { width: min(1120px, 100% - 48px); margin-inline: auto; }
+    .top { border-bottom: 1px solid var(--line); }
+    .top .wrap { min-height: 70px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 24px; padding-block: 15px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 750; }
+    .brand span { width: 15px; height: 15px; background: #d98b42; border-radius: 50% 50% 50% 15%; }
+    nav { display: flex; flex-wrap: wrap; gap: 6px 24px; font-size: .9rem; }
+    nav a { text-decoration: none; }
+    .hero { display: grid; grid-template-columns: 1fr .85fr; align-items: center; gap: clamp(24px, 6vw, 85px); padding-block: clamp(44px, 8vw, 108px); }
+    h1, h2, h3 { font-family: Georgia, serif; font-weight: 500; line-height: 1.05; margin: 0; }
+    h1 { font-size: clamp(3rem, 8vw, 6.7rem); letter-spacing: -.075em; }
+    h2 { font-size: clamp(2.15rem, 5vw, 4rem); letter-spacing: -.055em; }
+    h3 { font-size: clamp(1.55rem, 2.8vw, 2.25rem); letter-spacing: -.035em; }
+    p { margin: 0; }
+    .intro, .summary { color: var(--muted); max-width: 62ch; }
+    .intro { font-size: clamp(1.05rem, 2vw, 1.28rem); margin-block: 20px 25px; }
+    .button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 17px; border: 1px solid var(--green); border-radius: 100px; color: var(--card); background: var(--green); text-decoration: none; font-weight: 700; cursor: pointer; }
+    .button:hover { background: #30604e; }
+    .button.secondary { color: var(--green); background: transparent; }
+    .button.secondary:hover { background: #e8eee1; }
+    .timeline { margin: 0; padding: clamp(20px, 4vw, 38px); background: var(--green); color: var(--card); border-radius: 26px; }
+    .timeline figcaption { font-size: .93rem; margin-bottom: 24px; }
+    .timeline strong { color: var(--accent); }
+    .days { position: relative; display: flex; justify-content: space-between; gap: 6px; list-style: none; padding: 0; margin: 0; }
+    .days::before { content: ""; position: absolute; top: 16px; height: 1px; background: #a9baa9; left: 16px; right: 16px; }
+    .days li { position: relative; display: grid; justify-items: center; gap: 9px; font-size: .82rem; }
+    .days b { display: grid; place-items: center; width: 34px; aspect-ratio: 1; background: var(--accent); color: var(--ink); border-radius: 50%; }
+    .section { padding-block: clamp(35px, 6vw, 76px); border-top: 1px solid var(--line); }
+    .section > .summary { margin-top: 14px; }
+    .concepts, .algorithms, .application { display: grid; gap: 16px; margin-top: 24px; }
+    .concepts { grid-template-columns: repeat(3, 1fr); }
+    .algorithms, .application { grid-template-columns: repeat(2, 1fr); }
+    .panel { padding: clamp(19px, 3vw, 31px); border: 1px solid var(--line); border-radius: 22px; background: var(--card); }
+    .panel p { margin-top: 12px; }
+    .panel .links { display: flex; flex-wrap: wrap; gap: 5px 16px; margin-top: 17px; font-size: .93rem; }
+    .panel h3 a { color: inherit; }
+    .algorithms article { display: flex; flex-direction: column; }
+    .algorithms .links { margin-top: auto; padding-top: 17px; }
+    .fact { border-left: 4px solid #be7032; padding-left: 16px; margin-top: 22px; max-width: 73ch; }
+    .lab { background: #edf0e3; display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 24px; }
+    .lab h3 { margin-bottom: 12px; }
+    .lab .readout { font: 500 clamp(2rem, 5vw, 3.9rem)/1.08 Georgia, serif; margin: 22px 0 7px; color: var(--green); }
+    .controls { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+    .history { min-height: 3em; font-size: .9rem; color: var(--muted); }
+    .slider { display: grid; gap: 6px; margin-top: 18px; }
+    input[type=range] { width: 100%; accent-color: var(--green); min-height: 36px; }
+    meter { width: 100%; height: 23px; accent-color: var(--green); display: block; }
+    .steps { padding-left: 1.3em; }
+    .steps li + li { margin-top: 10px; }
+    .sources { padding-left: 1.25em; }
+    .sources li { margin: 10px 0; }
+    footer { border-top: 1px solid var(--line); padding-block: 22px 32px; font-size: .93rem; }
+    @media (max-width: 760px) {
+      .hero, .lab, .application { grid-template-columns: 1fr; }
+      .concepts { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 540px) {
+      .wrap { width: calc(100% - 32px); }
+      .algorithms { grid-template-columns: 1fr; }
+      nav { gap: 5px 15px; }
+    }
+  </style>
+</head>
+<body id="top">
+  <header class="top">
+    <div class="wrap">
+      <div class="brand"><span aria-hidden="true"></span> Ordtræning learning guide</div>
+      <nav aria-label="On this page">
+        <a href="#basics">The basics</a>
+        <a href="#algorithms">Algorithms</a>
+        <a href="#lab">Try it</a>
+        <a href="#game">Game design</a>
+        <a href="#reading">Further reading</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="hero">
+      <div>
+        <h1>Spaced<br>repetition</h1>
+        <p class="intro">A guide to deciding when a child should see a Danish word again, from simple review boxes to models that estimate what a learner remembers.</p>
+        <a class="button" href="#basics">Start with the basics ↓</a>
+      </div>
+      <figure class="timeline">
+        <figcaption>An example schedule for <strong lang="da">hund</strong> (dog), after correct answers</figcaption>
+        <ol class="days">
+          <li><b>0</b>Learn</li>
+          <li><b>1</b>Day 1</li>
+          <li><b>4</b>Day 4</li>
+          <li><b>11</b>Day 11</li>
+        </ol>
+      </figure>
+    </div>
+
+    <section class="section" id="basics">
+      <h2>The basics</h2>
+      <p class="summary">Spaced repetition spreads practice across time. A scheduler uses what happened on the last attempt to decide when the word should come back. The right gap depends partly on how long you want the learner to remember the material.</p>
+      <div class="concepts">
+        <article class="panel"><h3>Interval</h3><p>The time from one attempt to the next scheduled review. An interval of three days after Day 1 makes the word due on Day 4.</p></article>
+        <article class="panel"><h3>Due date</h3><p>The earliest date the scheduler wants the word back. If the child skips a day, the word is still waiting when they return.</p></article>
+        <article class="panel"><h3>Review outcome</h3><p>What the app observed. In this game, the first picture choice earns either a correct or an incorrect result.</p></article>
+      </div>
+      <p class="fact"><strong>Recognition and recall measure different skills.</strong> Picking the right dog from three pictures tests recognition. Naming a dog without a written or spoken prompt tests recall. With three choices, random guessing succeeds one time in three, so a sequence of correct answers across days tells us more than one tap.</p>
+      <p class="fact"><a href="https://laplab.ucsd.edu/articles/Cepeda%20et%20al%202008_psychsci.pdf">Read Cepeda and colleagues’ study on spacing, recall, and recognition</a>.</p>
+    </section>
+
+    <section class="section" id="algorithms">
+      <h2>Four ways to schedule reviews</h2>
+      <p class="summary">The approaches differ in what they keep track of and how they use an answer to pick the next interval.</p>
+      <div class="algorithms">
+        <article class="panel">
+          <h3>Leitner</h3>
+          <p>Each word belongs to a box. A correct answer moves it to the next box, which has a longer wait. A miss moves it back to the first box. A digital version can give each box an interval in days.</p>
+          <p><strong>In this game.</strong> Two outcomes fit naturally, and the rule is easy to explain to a parent or inspect during development.</p>
+          <p class="links"><a href="https://en.wikipedia.org/wiki/Leitner_system">Leitner overview</a><a href="https://aclanthology.org/P16-1174.pdf">Computerized variant in §3.2</a></p>
+        </article>
+        <article class="panel">
+          <h3>SuperMemo SM-2</h3>
+          <p>The original algorithm uses a 0–5 grade to adjust an individual card’s easiness factor. A successful sequence starts with waits of one and six days. Later intervals multiply the previous interval by the easiness factor.</p>
+          <p><strong>In this game.</strong> We could map taps to two grades, but the game supplies no direct evidence for the finer distinctions in the original scale.</p>
+          <p class="links"><a href="https://super-memory.org/english/ol/sm2.htm">Woźniak’s original rules and formula</a></p>
+        </article>
+        <article class="panel">
+          <h3>FSRS</h3>
+          <p>The Free Spaced Repetition Scheduler models how difficult the card is, how stable the memory is, and how likely recall is after a given delay. It uses a desired retention level to work out when to review.</p>
+          <p><strong>In this game.</strong> Map a miss to <em>Again</em> and a correct tap to <em>Good</em>. Anki supports that two-rating workflow, and a TypeScript implementation is available.</p>
+          <p class="links"><a href="https://faqs.ankiweb.net/frequently-asked-questions-about-fsrs.html">Anki FAQ</a><a href="https://github.com/open-spaced-repetition/fsrs4anki/wiki/The-Algorithm">Model and formulas</a><a href="https://github.com/open-spaced-repetition/ts-fsrs">TypeScript library</a></p>
+        </article>
+        <article class="panel">
+          <h3>Half-life regression</h3>
+          <p>Duolingo’s published model learns how long it takes the estimated probability of recall to fall to 50%. The model uses practice data to estimate that half-life and can predict recall at different delays.</p>
+          <p><strong>In this game.</strong> It becomes interesting when there are enough picture-choice results to train and evaluate a model on this kind of task.</p>
+          <p class="links"><a href="https://aclanthology.org/P16-1174/">Settles and Meeder’s paper</a><a href="https://github.com/duolingo/halflife-regression">Code and dataset</a></p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="lab">
+      <h2>Try the ideas</h2>
+      <div class="panel lab">
+        <article>
+          <h3>Schedule <span lang="da">hund</span></h3>
+          <p>Each tap simulates the next review on its due day. A correct answer advances through 1, 3, 7, and 14-day waits. A miss resets the ladder to a one-day wait.</p>
+          <p class="readout" id="schedule-readout" role="status">Review on Day 0</p>
+          <div class="controls">
+            <button type="button" class="button" id="correct">Correct</button>
+            <button type="button" class="button secondary" id="missed">Missed</button>
+            <button type="button" class="button secondary" id="reset">Reset</button>
+          </div>
+          <p class="history" id="history">No reviews yet.</p>
+        </article>
+        <article>
+          <h3>Explore a forgetting curve</h3>
+          <p>Imagine a word with a fixed memory half-life of four days. In this illustrative model, each four-day period halves the estimated probability of recall.</p>
+          <label class="slider" for="elapsed">Days since review <input id="elapsed" type="range" min="0" max="16" value="4"></label>
+          <p class="readout"><output id="probability" for="elapsed">50% at Day 4</output></p>
+          <meter id="recall-meter" min="0" max="100" value="50" aria-label="Estimated recall probability">50%</meter>
+          <p>Half-life regression estimates the half-life from review data. This example holds it fixed so you can see what elapsed time does on its own.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="game">
+      <h2>Putting it into the game</h2>
+      <div class="application">
+        <article class="panel">
+          <h3>A first version for Ordtræning</h3>
+          <ol class="steps">
+            <li>Start a short session of up to ten words. Pick due words first and introduce a few unseen words when there’s room.</li>
+            <li>Give one picture choice per word. On a miss, briefly highlight the correct picture and advance.</li>
+            <li>Use the Leitner-style ladder above. Treat its intervals as starting settings to tune through play.</li>
+          </ol>
+        </article>
+        <article class="panel">
+          <h3>What to save on the iPad</h3>
+          <p>Use <code>localStorage</code> for a stable word ID, review time, first-tap result, and the next due date. Keep the attempt history so a later scheduler can use the same observations.</p>
+          <p>This setup keeps the child’s progress in that browser. A second device has its own progress unless the app later adds synchronization.</p>
+        </article>
+      </div>
+      <p class="fact"><strong>What counts as a standard?</strong> SM-2 and FSRS are published scheduling algorithms. QTI standardizes exchanging questions and tests, and Caliper standardizes describing learning activity. The app still chooses how and when to review each word. <a href="https://www.1edtech.org/standards/qti">QTI specification overview</a> · <a href="https://www.1edtech.org/standards/caliper">Caliper specification overview</a>.</p>
+    </section>
+
+    <section class="section" id="reading">
+      <h2>Where to read next</h2>
+      <ol class="sources">
+        <li><strong>Start with the learning science.</strong> Read how study gaps interact with how long you want to remember something. <a href="https://laplab.ucsd.edu/articles/Cepeda%20et%20al%202008_psychsci.pdf">Cepeda et al., <cite>Spacing Effects in Learning</cite></a>.</li>
+        <li><strong>See how a scheduler is specified.</strong> Follow the interval and grading rules of an early computerized system. <a href="https://super-memory.org/english/ol/sm2.htm">Woźniak’s SM-2 notes</a>.</li>
+        <li><strong>Understand the choices an app has to make.</strong> Look at desired retention, review limits, and relearning steps in a working product. <a href="https://docs.ankiweb.net/manual/deck-options#fsrs">Anki’s FSRS guide</a>.</li>
+        <li><strong>Go deeper on models for vocabulary.</strong> Compare a fixed schedule with a trainable memory model. <a href="https://aclanthology.org/P16-1174/">Settles and Meeder’s language-learning paper</a>.</li>
+        <li><strong>Explore research on optimal scheduling.</strong> Read how a scheduler balances predicted forgetting against review workload under an explicit model. <a href="https://learning.mpi-sws.org/memorize/">Tabibian et al., MEMORIZE project and paper</a>.</li>
+      </ol>
+    </section>
+  </main>
+
+  <footer><div class="wrap"><a href="#top">Back to top ↑</a></div></footer>
+
+  <script>
+    const intervals = [1, 3, 7, 14];
+    const readout = document.querySelector('#schedule-readout');
+    const history = document.querySelector('#history');
+    let dueDay = 0;
+    let step = -1;
+    let reviews = [];
+
+    function review(passed) {
+      const reviewDay = dueDay;
+      step = passed ? Math.min(step + 1, intervals.length - 1) : -1;
+      const wait = intervals[Math.max(step, 0)];
+      dueDay += wait;
+      readout.textContent = `Next review on Day ${dueDay}`;
+      reviews.push(`Day ${reviewDay}: ${passed ? 'correct' : 'missed'}`);
+      history.textContent = reviews.slice(-4).join(' → ');
+    }
+
+    document.querySelector('#correct').addEventListener('click', () => review(true));
+    document.querySelector('#missed').addEventListener('click', () => review(false));
+    document.querySelector('#reset').addEventListener('click', () => {
+      dueDay = 0;
+      step = -1;
+      reviews = [];
+      readout.textContent = 'Review on Day 0';
+      history.textContent = 'No reviews yet.';
+    });
+
+    const elapsed = document.querySelector('#elapsed');
+    const probability = document.querySelector('#probability');
+    const meter = document.querySelector('#recall-meter');
+
+    elapsed.addEventListener('input', () => {
+      const estimate = Math.round(100 * 2 ** (-Number(elapsed.value) / 4));
+      probability.textContent = `${estimate}% at Day ${elapsed.value}`;
+      meter.value = estimate;
+      meter.textContent = `${estimate}%`;
+    });
+  </script>
+</body>
+</html>
