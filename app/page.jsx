@@ -282,7 +282,7 @@ export default function Home() {
   const modeName = { learning: "Læring", sandbox: "Sandkasse", room: "Mit rum" }[mode];
 
   return (
-    <main className="shell">
+    <main className={practicing ? "shell practice-shell" : "shell"}>
       <header className="top">
         {mode && animal
           ? <button type="button" className="menu-back" onClick={goToMenu}><Icon name="back" /> Menu</button>
@@ -348,13 +348,15 @@ export default function Home() {
         ) : (
           <>
             <div className="prompt">
-              <div className="progress">
-                <progress aria-label="Ord besvaret" value={completed} max={rounds.length} />
-                <span aria-hidden="true">{completed} / {rounds.length}</span>
+              <div className="practice-controls">
+                <div className="progress">
+                  <progress aria-label="Ord besvaret" value={completed} max={rounds.length} />
+                  <span aria-hidden="true">{completed} / {rounds.length}</span>
+                </div>
+                <button type="button" className="listen" disabled={correct} onClick={() => speak(round.id)}>
+                  <Icon name="sound" /> Hør ordet
+                </button>
               </div>
-              <button type="button" className="listen" disabled={correct} onClick={() => speak(round.id)}>
-                <Icon name="sound" /> Hør ordet
-              </button>
               <h1 key={round.id}>{words[round.id][0]}</h1>
               <p className={incorrect ? "answer-incorrect" : correct ? "answer-correct" : undefined} role="status">
                 {answered ? (correct ? "Ja, rigtigt!" : "Det var forkert. Se billedet med fluebenet.") : "Tryk på det billede, der passer"}
