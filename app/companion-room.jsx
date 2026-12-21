@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { animals, furniture, plantIsDry, wateringCan } from "./companions";
 
 export function CoinCount({ coins }) {
-  return <span className="coin-count"><span aria-hidden="true">🪙</span> {coins ?? "–"} {coins === 1 ? "mønt" : "mønter"}</span>;
+  return <span className="coin-count"><span className="gold-coin" aria-hidden="true">★</span> {coins ?? "–"} {coins === 1 ? "mønt" : "mønter"}</span>;
 }
 
 export function AnimalPicture({ animal, className = "", alt = "" }) {

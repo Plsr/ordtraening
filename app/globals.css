@@ -28,8 +28,8 @@ svg { width: 1.3em; height: 1.3em; flex: none; }
   display: flex;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap;
   gap: 12px;
+  min-height: 48px;
 }
 
 .brand, .progress {
@@ -86,6 +86,12 @@ svg { width: 1.3em; height: 1.3em; flex: none; }
   border-radius: clamp(22px, 4vw, 48px);
   box-shadow: 0 8px 26px #4f396308;
 }
+
+.practice-board {
+  gap: clamp(14px, 2.4vh, 30px);
+  padding-block: clamp(18px, 3vh, 36px);
+}
+.practice-board .choice { max-height: 36svh; }
 
 .prompt {
   display: grid;
@@ -166,9 +172,10 @@ h1 {
   user-select: none;
 }
 .picture-fallback { font-size: clamp(28px, min(12vw, 21vh), 146px); }
-.choice.wrong { opacity: .48; }
+.choice.unchosen { opacity: .48; }
+.choice.incorrect { --edge: #b94550; --card: #fce7e7; }
 .choice.correct { --edge: #4a8f5c; --card: #e3f3e5; }
-.check {
+.answer-mark {
   position: absolute;
   top: 8%;
   right: 8%;
@@ -180,6 +187,11 @@ h1 {
   background: #397449;
   color: white;
 }
+.answer-mark svg { width: 65%; height: 65%; stroke-width: 2.5; }
+.incorrect .answer-mark { background: #a23141; }
+.prompt .answer-incorrect { color: #a23141; }
+.prompt .answer-correct { color: #397449; }
+.prompt .progress { margin-bottom: 4px; }
 .finish .listen { margin-top: 16px; }
 .celebration { width: 70px; font-size: 28px; }
 
@@ -195,8 +207,6 @@ h1 {
 @media (prefers-reduced-motion: reduce) {
   .choice { transition: none; }
 }
-
-.game-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 
 .menu-back {
   display: inline-flex;
@@ -311,7 +321,7 @@ h1 {
 .coin-count {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 7px;
   padding: 5px 10px;
   border-radius: 100px;
   background: #fff0cf;
@@ -319,6 +329,21 @@ h1 {
   font-size: .9rem;
   font-weight: 750;
   white-space: nowrap;
+}
+
+.gold-coin {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.65em;
+  aspect-ratio: 1;
+  border: 1px solid #a76513;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #fff4ad, #ffd456 48%, #eb9d28);
+  box-shadow: inset 0 0 0 2px #ffd974, inset 0 0 0 3px #be801f, 0 2px 0 #ab6915;
+  color: #905112;
+  text-shadow: 0 1px #fff0a0;
+  line-height: 1;
 }
 
 .room-link, .practice-companion, .finish-actions {
@@ -347,8 +372,9 @@ h1 {
   object-fit: contain;
 }
 .room-link-animal { width: 42px; }
-.practice-animal { width: 46px; }
-.top .coin-count { min-height: 44px; padding-inline: 14px; border: 1px solid #ebd49b; }
+.practice-animal { width: clamp(72px, 12vw, 144px); flex: none; }
+.balance { margin-inline-start: auto; }
+.balance .coin-count { min-height: 44px; border: 1px solid #ebd49b; font-variant-numeric: tabular-nums; }
 
 .companion-intro {
   display: grid;
@@ -366,16 +392,30 @@ h1 {
   box-shadow: 0 4px 0 var(--edge);
   font-size: clamp(.85rem, 2.4vw, 1.25rem);
 }
+.practice-footer {
+  display: flex;
+  width: min(100%, 1120px);
+  margin-inline: auto;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
 .practice-companion {
-  justify-self: center;
-  min-height: 46px;
-  padding: 4px 14px;
-  border-radius: 100px;
+  justify-content: flex-start;
+  flex: 1 1 235px;
+  min-width: 0;
+}
+.practice-companion p {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 4px 18px 18px;
   background: #f3edf9;
   color: #514466;
-  font-size: .95rem;
+  font-size: clamp(.95rem, 2vw, 1.15rem);
   font-weight: 650;
 }
+.next-word { margin-inline-start: auto; }
 
 .finish-actions { flex-wrap: wrap; margin-top: 12px; }
 .finish-actions .listen { margin-top: 0; }
