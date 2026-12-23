@@ -42,11 +42,18 @@ function makeRounds(targets) {
   }));
 }
 
+const companionMessages = {
+  waiting: ["Jeg hepper på dig!", "Hvilket billede passer?", "Lyt godt efter.", "Du kan høre ordet igen."],
+  correct: ["Flot klaret!", "Du fandt det!", "Godt lyttet!", "Sådan!"],
+  incorrect: ["Godt forsøgt! Vi øver videre.", "Prøv at høre ordet igen.", "Vi øver ordet igen en anden gang.", "Du er godt på vej."],
+};
+
 function Icon({ name }) {
   const paths = {
     sound: "M3 9v6h4l5 4V5L7 9H3Zm13-1a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14",
     star: "m12 2 2.8 6.4 7 .7-5.3 4.7 1.6 6.9-6.1-3.6-6.1 3.6 1.6-6.9-5.3-4.7 7-.7L12 2Z",
     check: "m5 12 4 4L19 6",
+    close: "m6 6 12 12M18 6 6 18",
     arrow: "M5 12h14m-6-6 6 6-6 6",
     repeat: "M4 11a8 8 0 1 1 2 7m-2-7V5m0 6h6",
     back: "M19 12H5m6-6-6 6 6 6",
@@ -58,6 +65,10 @@ function Icon({ name }) {
       <path d={paths[name]} />
     </svg>
   );
+}
+
+function focusNextWord(button) {
+  button?.focus({ preventScroll: true });
 }
 
 export default function Home() {
@@ -76,7 +87,7 @@ export default function Home() {
   const unsavedProgress = useRef({});
   const [audioError, setAudioError] = useState(false);
   const audio = useRef(null);
-  const successAudio = useRef(null);
+  const feedbackAudio = useRef(null);
   const playback = useRef(0);
   const nextRound = useRef(null);
   const learningRun = useRef(null);
@@ -122,6 +133,7 @@ export default function Home() {
     const request = ++playback.current;
     setAudioError(false);
     window.speechSynthesis?.cancel();
+    feedbackAudio.current.pause();
     audio.current.src = `/audio/${id}.wav`;
     audio.current.play().catch(() => {
       if (request !== playback.current) return;
@@ -156,7 +168,7 @@ export default function Home() {
     nextRound.current = null;
     ++playback.current;
     audio.current.pause();
-    successAudio.current.pause();
+    feedbackAudio.current.pause();
     window.speechSynthesis?.cancel();
     setMode(destination);
   }
@@ -219,7 +231,7 @@ export default function Home() {
   }
 
   function choose(id) {
-    if (!round || nextRound.current !== null) return;
+    if (!round || answered) return;
     const correct = id === round.id;
     setAnswer(id);
     if (correct) setScore(score + 1);
@@ -244,49 +256,43 @@ export default function Home() {
     ++playback.current;
     audio.current.pause();
     window.speechSynthesis?.cancel();
-    if (correct) {
-      successAudio.current.currentTime = 0;
-      successAudio.current.play().catch(() => {
-        // Keep advancing if the browser blocks the feedback sound.
-      });
-    }
-    nextRound.current = setTimeout(() => {
-      nextRound.current = null;
-      setIndex(index + 1);
-      setAnswer(null);
-      if (rounds[index + 1]) speak(rounds[index + 1].id);
-    }, correct ? 850 : 1300);
+    feedbackAudio.current.src = correct ? "/audio/correct.wav" : "/audio/incorrect.wav";
+    feedbackAudio.current.play().catch(() => {
+      // The visible feedback also works when sound is unavailable.
+    });
+    if (correct) nextRound.current = setTimeout(advance, 1250);
+  }
+
+  function advance() {
+    nextRound.current = null;
+    setIndex(index + 1);
+    setAnswer(null);
+    if (rounds[index + 1]) speak(rounds[index + 1].id);
   }
 
   const round = rounds[index];
+  const practicing = Boolean(mode && mode !== "room" && round);
   const answered = answer !== null;
   const correct = answered && answer === round?.id;
+  const incorrect = answered && !correct;
   const completed = index + Number(answered);
+  const messages = companionMessages[answered ? (correct ? "correct" : "incorrect") : "waiting"];
   const animal = animals.find(({ id }) => id === room.animal);
   const choosingAnimal = roomReady && !animal;
   const modeName = { learning: "Læring", sandbox: "Sandkasse", room: "Mit rum" }[mode];
 
   return (
-    <main className="shell">
+    <main className={practicing ? "shell practice-shell" : "shell"}>
       <header className="top">
-        <div className="brand"><span className="brand-mark"><Icon name="star" /></span>Ordtræning</div>
-        <div className="game-tools">
-          <div role="status"><CoinCount coins={roomReady ? room.coins : null} /></div>
-          {mode && animal && <>
-            <button type="button" className="menu-back" onClick={goToMenu}><Icon name="back" /> Menu</button>
-            {mode !== "room" && rounds.length > 0 && (
-              <div className="progress">
-                <progress aria-label="Ord besvaret" value={completed} max={rounds.length} />
-                <span aria-hidden="true">{completed} / {rounds.length}</span>
-              </div>
-            )}
-          </>}
-        </div>
+        {mode && animal
+          ? <button type="button" className="menu-back" onClick={goToMenu}><Icon name="back" /> Menu</button>
+          : <div className="brand"><span className="brand-mark"><Icon name="star" /></span>Ordtræning</div>}
+        <div className="balance"><CoinCount coins={roomReady ? room.coins : null} /></div>
       </header>
 
-      <section className={`board${mode === "room" ? " room-board" : mode && !round ? " finish" : ""}`} aria-label={choosingAnimal ? "Vælg en dyreven" : modeName ?? "Spilmenu"}>
+      <section className={`board${mode === "room" ? " room-board" : practicing ? " practice-board" : mode ? " finish" : ""}`} aria-label={choosingAnimal ? "Vælg en dyreven" : modeName ?? "Spilmenu"}>
         <audio ref={audio} preload="auto" />
-        <audio ref={successAudio} src="/audio/correct.wav" preload="auto" />
+        <audio ref={feedbackAudio} preload="auto" src="/audio/correct.wav" />
         {!roomReady ? null : choosingAnimal ? (
           <div className="companion-intro">
             <div className="prompt">
@@ -342,33 +348,64 @@ export default function Home() {
         ) : (
           <>
             <div className="prompt">
-              <button type="button" className="listen" disabled={answered} onClick={() => speak(round.id)}>
-                <Icon name="sound" /> Hør ordet
-              </button>
+              <div className="practice-controls">
+                <div className="progress">
+                  <progress aria-label="Ord besvaret" value={completed} max={rounds.length} />
+                  <span aria-hidden="true">{completed} / {rounds.length}</span>
+                </div>
+                <button type="button" className="listen" disabled={correct} onClick={() => speak(round.id)}>
+                  <Icon name="sound" /> Hør ordet
+                </button>
+              </div>
               <h1 key={round.id}>{words[round.id][0]}</h1>
-              <p role="status">{answered ? (correct ? "Ja, rigtigt!" : "Her er det rigtige billede") : audioError ? "Lyden kunne ikke afspilles. Prøv igen." : "Tryk på det billede, der passer"}</p>
+              <p className={incorrect ? "answer-incorrect" : correct ? "answer-correct" : undefined} role="status">
+                {answered ? (correct ? "Ja, rigtigt!" : "Det var forkert. Se billedet med fluebenet.") : "Tryk på det billede, der passer"}
+              </p>
+              {audioError && <p role="status">Lyden kunne ikke afspilles. Prøv igen.</p>}
             </div>
 
             <div className="choices" aria-label="Billeder">
-              {round.options.map((id, position) => (
-                <button type="button" key={`${index}-${id}`}
-                  className={`choice color-${position}${answered && id !== round.id ? " wrong" : ""}${answered && id === round.id ? " correct" : ""}`}
-                  aria-label={words[id][0]}
-                  disabled={answered}
-                  onClick={() => choose(id)}>
-                  <Picture id={id} />
-                  {answered && id === round.id && <span className="check"><Icon name="check" /></span>}
-                </button>
-              ))}
+              {round.options.map((id, position) => {
+                const rightChoice = answered && id === round.id;
+                const wrongChoice = incorrect && id === answer;
+                const state = rightChoice ? "correct" : wrongChoice ? "incorrect" : answered ? "unchosen" : "";
+                const label = rightChoice ? ", rigtigt svar" : wrongChoice ? ", dit svar var forkert" : "";
+                return (
+                  <button type="button" key={`${index}-${id}`}
+                    className={`choice color-${position} ${state}`}
+                    aria-label={words[id][0] + label}
+                    disabled={answered}
+                    onClick={() => choose(id)}>
+                    <Picture id={id} />
+                    {(rightChoice || wrongChoice) && (
+                      <span className="answer-mark"><Icon name={rightChoice ? "check" : "close"} /></span>
+                    )}
+                  </button>
+                );
+              })}
             </div>
           </>
         )}
-        {mode === "learning" && animal && (
-          <div className="practice-companion">
-            <AnimalPicture animal={animal} className="practice-animal" alt={animal.name} />
-            <span>{round ? (correct ? "Flot! +1 mønt" : answered ? "Vi øver videre." : "Jeg hepper på dig!") : rounds.length ? "Tak for i dag!" : "Vi ses, når der er flere ord!"}</span>
+        {animal && (mode === "learning" || (practicing && incorrect)) && (
+          <div className="practice-footer">
+            {mode === "learning" && (
+              <div className="practice-companion">
+                <AnimalPicture animal={animal} className="practice-animal" alt={animal.name} />
+                <p>
+                  {round ? messages[index % messages.length] : rounds.length ? "Tak for i dag!" : "Vi ses, når der er flere ord!"}
+                  {correct && " +1 mønt"}
+                </p>
+              </div>
+            )}
+            {incorrect && round && (
+              <button type="button" className="listen next-word" onClick={advance}
+                ref={focusNextWord}>
+                {completed === rounds.length ? "Se resultat" : "Næste ord"} <Icon name="arrow" />
+              </button>
+            )}
           </div>
         )}
+
         {mode !== "sandbox" && storageError && (
           <p className="storage-note" role="status">Fremskridt kunne ikke gemmes på denne enhed.</p>
         )}
